@@ -4,3 +4,6 @@
 - 2026-12-20 — Deleting trackers and prices now needs the owner's login, and emails of other people are no longer readable.
 - 2026-12-20 — Trackers whose price source is gone use the available sources; activation emails and the links in emails work again.
 - 2026-12-20 — Scans no longer delete prices older than 100 days (that code was in the repository but never installed).
+- 2026-12-20 — Rebuilt the website in TypeScript with a departures-board home page, a page for each route with prices by travel date, and simpler tracker forms
+- 2026-12-20 — Removed Redux, Apollo Client, moment, chart.js and the old images from the website
+- 2026-12-20 — `npm run dev` runs the whole site on a temporary database with made-up prices

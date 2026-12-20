@@ -1,0 +1,18 @@
+{
+  "name": "airfare-tracker",
+  "private": true,
+  "version": "2.0.0",
+  "type": "module",
+  "workspaces": ["Server", "Client"],
+  "scripts": {
+    "dev": "concurrently -k -n server,client \"npm run dev -w Server\" \"npm run dev -w Client\"",
+    "build": "npm run check && npm run build -w Client",
+    "check": "npm run check -w Server && npm run check -w Client",
+    "lint": "oxlint --deny-warnings",
+    "test": "npm test -w Server && npm test -w Client"
+  },
+  "devDependencies": {
+    "concurrently": "^10.1.0",
+    "oxlint": "^1.98.0"
+  }
+}
