@@ -21,9 +21,16 @@ async function lookUp(address: string): Promise<Coordinates | null> {
   }
 }
 
+/** Visits from this computer, such as `npm run dev`, have no public address to look up. LOCAL_PLACE="lat,lon" stands in. */
+function localPlace(): Coordinates | null {
+  const [latitude, longitude] = (process.env.LOCAL_PLACE ?? '').split(',').map(Number)
+  return Number.isFinite(latitude) && Number.isFinite(longitude) && process.env.LOCAL_PLACE ? { latitude, longitude } : null
+}
+
 /** Roughly where a visitor is, from their IP address. */
 export async function locateVisitor(address: string): Promise<Coordinates | null> {
-  if (!isIP(address) || isPrivate(address)) return null
+  if (!isIP(address)) return null
+  if (isPrivate(address)) return localPlace()
   for (const [key, { at }] of places) if (Date.now() - at > CACHE_MS) places.delete(key)
   let entry = places.get(address)
   if (!entry) {

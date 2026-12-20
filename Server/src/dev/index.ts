@@ -7,6 +7,8 @@ process.env.AUTH_SECRET = 'local-development-only'
 process.env.APP_URL = 'http://localhost:5180/'
 process.env.MAIL_USER = ''
 process.env.MAIL_PASSWORD = ''
+// Local visits have no public address, so pretend they come from Sydney.
+process.env.LOCAL_PLACE ??= '-33.87,151.21'
 
 const { connect } = await import('../database/index.ts')
 const { DEMO, seed } = await import('./seed.ts')
