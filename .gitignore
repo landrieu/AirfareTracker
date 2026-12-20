@@ -1,11 +1,9 @@
 node_modules/
-old/
-deprecated/
+dist/
+.env
+*.log
+# Where the prices come from stays out of the public repository.
+Server/src/scan/sources/
+# Settings of the first version, with passwords.
 config.js
 sender.json
-Other/
-Routine/sources/
-Server/src/data/
-Server/coverage/
-Server/.nyc_output/
-build/
