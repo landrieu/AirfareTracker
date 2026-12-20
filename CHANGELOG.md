@@ -7,3 +7,4 @@
 - 2026-12-20 — Rebuilt the website in TypeScript with a departures-board home page, a page for each route with prices by travel date, and simpler tracker forms
 - 2026-12-20 — Removed Redux, Apollo Client, moment, chart.js and the old images from the website
 - 2026-12-20 — `npm run dev` runs the whole site on a temporary database with made-up prices
+- 2026-12-21 — Fixed a crash when changing pages in newer Chrome, where scrolling to the top returns a promise

@@ -44,7 +44,10 @@ function pageFor({ page, id, params }: Location): ReactNode {
 
 export function App() {
   const location = useLocation()
-  useEffect(() => window.scrollTo(0, 0), [location.page, location.id])
+  useEffect(() => {
+    // Newer browsers return a promise here, which React would take for a clean-up.
+    window.scrollTo(0, 0)
+  }, [location.page, location.id])
   return (
     <>
       <Header page={location.page} />
