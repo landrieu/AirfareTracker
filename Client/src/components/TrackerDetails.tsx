@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react'
 import type { TrackerInfo } from '../../../Server/src/api/types.ts'
 import { ApiError, api, type TrackerChanges } from '../api.ts'
 import { dayRange, euros } from '../format.ts'
+import { barsFor } from '../tripDates.ts'
 import { DateBars } from './DateBars.tsx'
 import { Field } from './Field.tsx'
 import { PriceChart } from './PriceChart.tsx'
@@ -36,7 +37,8 @@ export function TrackerDetails({ tracker, onChange, onDelete }: Props) {
       </dl>
       {options.length > 0 ? (
         <>
-          <DateBars options={options.toSorted((a, b) => a.startDate.localeCompare(b.startDate) || a.endDate.localeCompare(b.endDate))} />
+          {options.length > 9 && <p className="hint">The cheapest return for each day out.</p>}
+          <DateBars options={barsFor(options)} />
           <PriceChart points={history} label="Lowest price each day" alertPrice={tracker.isAlertActive ? alertPrice : null} />
         </>
       ) : (

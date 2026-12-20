@@ -5,6 +5,7 @@ import { linePath, priceTicks, scaleFor } from './chart.ts'
 import { addDays, compare, dayRange, euros } from './format.ts'
 import { listRoutes } from './routeList.ts'
 import { parseHash } from './router.ts'
+import { barsFor, spread } from './tripDates.ts'
 
 describe('links', () => {
   it('reads a page, an id and its details', () => {
@@ -70,5 +71,20 @@ describe('route list', () => {
   it('finds by city or code', () => {
     expect(ids('syd par', 'nearest')).toEqual(['b'])
     expect(ids('lyon', 'nearest')).toEqual(['a'])
+  })
+})
+
+describe('flexible dates', () => {
+  it('spreads a date either way, never before the earliest day', () => {
+    expect(spread({ date: '2027-03-10', days: 0 }, '2027-01-01')).toEqual({ first: '2027-03-10', last: '2027-03-10' })
+    expect(spread({ date: '2027-03-10', days: 3 }, '2027-01-01')).toEqual({ first: '2027-03-07', last: '2027-03-13' })
+    expect(spread({ date: '2027-03-10', days: 3 }, '2027-03-09')).toEqual({ first: '2027-03-09', last: '2027-03-13' })
+  })
+  it('keeps the cheapest return for each day out when there are many', () => {
+    const options = ['01', '02', '03', '04'].flatMap((day) =>
+      ['10', '11', '12'].map((back) => ({ startDate: `2027-03-${day}`, endDate: `2027-03-${back}`, price: Number(back) + Number(day), checkedAt: '' })),
+    )
+    expect(barsFor(options).map(({ startDate, endDate }) => `${startDate.slice(8)}-${endDate.slice(8)}`)).toEqual(['01-10', '02-10', '03-10', '04-10'])
+    expect(barsFor(options.slice(0, 6))).toHaveLength(6)
   })
 })

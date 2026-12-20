@@ -243,6 +243,13 @@ input:disabled {
   opacity: 0.5;
 }
 
+input:focus-visible,
+select:focus-visible {
+  outline: none;
+  border-color: var(--lime);
+  box-shadow: 0 0 0 1px var(--lime);
+}
+
 input[aria-invalid] {
   border-color: var(--coral);
 }
@@ -256,7 +263,7 @@ legend {
 
 fieldset {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: 1.2fr 1fr;
   gap: 4px 12px;
   margin: 0;
   padding: 0;
@@ -816,6 +823,9 @@ code {
 }
 
 @media (max-width: 600px) {
+  input[type='date'] {
+    padding-inline: 10px;
+  }
   header {
     justify-content: space-between;
   }

@@ -70,7 +70,7 @@ test('lists every route, with prices only where there are recent ones', async ()
 })
 
 test('personal data and other people’s trackers stay private', async () => {
-  const tracker = (await Tracker.findOne({ userEmail: DEMO.email }))!
+  const tracker = (await Tracker.findOne({ userEmail: DEMO.email, to: 'PAR' }))!
   const { data } = await call('query($id:ID!){tracker(id:$id){canEdit from{city} options{price}}}', { id: tracker.id })
   assert.equal(data.tracker.canEdit, false)
   assert.equal(data.tracker.options.length, 6)

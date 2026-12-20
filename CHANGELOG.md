@@ -10,3 +10,5 @@
 - 2026-12-21 — Fixed a crash when changing pages in newer Chrome, where scrolling to the top returns a promise
 - 2026-12-21 — `npm run dev` places local visitors in Sydney (LOCAL_PLACE), so the nearest-airport sorting can be tried locally
 - 2026-12-21 — Brought back the nearest-airport board of the first version: letters roll while it is looked up, then stop one by one on the city
+- 2026-12-21 — Fields show one green ring when focused instead of a ring around the border
+- 2026-12-21 — New trackers take a date and a flexibility (exact, or ± 1 to 3 days) each way; trips can now span up to 7 days each way, and scans run 4 searches at a time

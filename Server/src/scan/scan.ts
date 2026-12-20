@@ -67,6 +67,17 @@ async function sendAlert(tracker: TrackerDocument, fares: NewFare[]): Promise<vo
   if (sent) await Tracker.updateOne({ _id: tracker._id }, { $set: { isActive: false } })
 }
 
+/** A trip with flexible dates needs up to 49 searches, so a few run at a time to spare the fare sources. */
+const AT_ONCE = 4
+
+async function settleFew<T>(tasks: (() => Promise<T>)[]): Promise<PromiseSettledResult<T>[]> {
+  const results: PromiseSettledResult<T>[] = []
+  for (let start = 0; start < tasks.length; start += AT_ONCE) {
+    results.push(...(await Promise.allSettled(tasks.slice(start, start + AT_ONCE).map((task) => task()))))
+  }
+  return results
+}
+
 export async function scan({ type, sources, dryRun = false, now = new Date() }: ScanOptions): Promise<ScanResult> {
   const trackers = await Tracker.find({ isActive: true, ...(type && { type }) })
   const result: ScanResult = { trackers: trackers.length, searches: 0, failures: 0, fares: 0 }
@@ -79,7 +90,7 @@ export async function scan({ type, sources, dryRun = false, now = new Date() }: 
     }
 
     const searches = trips.flatMap((trip) =>
-      sourcesFor(tracker.sources, sources).map(async (source): Promise<NewFare | null> => {
+      sourcesFor(tracker.sources, sources).map((source) => async (): Promise<NewFare | null> => {
         const { from, to } = tracker
         const summary = summarisePrices(await source.search({ from, to, startDate: trip.startDate, endDate: trip.endDate }))
         if (!summary) return null
@@ -98,7 +109,7 @@ export async function scan({ type, sources, dryRun = false, now = new Date() }: 
     )
 
     const fares: NewFare[] = []
-    for (const outcome of await Promise.allSettled(searches)) {
+    for (const outcome of await settleFew(searches)) {
       result.searches += 1
       if (outcome.status === 'fulfilled') {
         if (outcome.value) fares.push(outcome.value)

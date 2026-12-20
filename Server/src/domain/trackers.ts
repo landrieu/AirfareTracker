@@ -4,7 +4,8 @@ import type { PricePoint } from './routes.ts'
 
 export const TRACKER_LIMITS = { member: 6, visitor: 3 }
 /** Each extra day multiplies the searches of every scan. */
-export const MAX_DAYS_PER_RANGE = 3
+/** A date give or take 3 days. */
+export const MAX_DAYS_PER_RANGE = 7
 
 export interface Member {
   id: string
