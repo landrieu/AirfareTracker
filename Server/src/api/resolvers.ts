@@ -18,6 +18,7 @@ import { locateVisitor } from '../domain/visitors.ts'
 import { send, trackerEmail } from '../mail/index.ts'
 import { activateAccount, isEmail, logIn, register } from './accounts.ts'
 import { inputError, notAllowed, notFound } from './errors.ts'
+import { checkLimit } from './limits.ts'
 import type { AdminInfo, AirportInfo, RouteInfo, SessionInfo, TrackerInfo } from './types.ts'
 
 export interface Context {
@@ -185,12 +186,20 @@ export const resolvers = {
     admin: (_: unknown, __: unknown, { member }: Context): Promise<AdminInfo> => admin(member),
   },
   Mutation: {
-    createTracker: (_: unknown, { input }: { input: TrackerInput }, { member }: Context) => createTracker(input, member),
+    createTracker: (_: unknown, { input }: { input: TrackerInput }, { member, address }: Context) => {
+      checkLimit('createTracker', address)
+      return createTracker(input, member)
+    },
     updateTracker: (_: unknown, changes: TrackerChanges, { member }: Context) => updateTracker(changes, member),
     deleteTracker: (_: unknown, { id }: { id: string }, { member }: Context) => deleteTracker(id, member),
-    register: (_: unknown, { email, password }: { email: string; password: string }) => register(email.trim(), password),
+    register: (_: unknown, { email, password }: { email: string; password: string }, { address }: Context) => {
+      checkLimit('register', address)
+      return register(email.trim(), password)
+    },
     activateAccount: (_: unknown, { token }: { token: string }) => activateAccount(token),
-    logIn: (_: unknown, { email, password }: { email: string; password: string }): Promise<SessionInfo> =>
-      logIn(email.trim(), password),
+    logIn: (_: unknown, { email, password }: { email: string; password: string }, { address }: Context): Promise<SessionInfo> => {
+      checkLimit('logIn', address)
+      return logIn(email.trim(), password)
+    },
   },
 }

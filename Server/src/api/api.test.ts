@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import type { AddressInfo } from 'node:net'
 import type { Server } from 'node:http'
-import { after, before, test } from 'node:test'
+import { after, before, beforeEach, test } from 'node:test'
 import { MongoMemoryServer } from 'mongodb-memory-server'
 import { API_PATH } from '../config.ts'
 import { connect, disconnect } from '../database/index.ts'
@@ -12,6 +12,7 @@ import { scan } from '../scan/scan.ts'
 import { sources } from '../scan/sources.example/index.ts'
 import { createApp } from './app.ts'
 import { activationToken } from './auth.ts'
+import { resetLimits } from './limits.ts'
 
 let mongo: MongoMemoryServer
 let server: Server
@@ -58,6 +59,15 @@ const input = (email?: string) => ({
   departFrom: addDays(today, 30), departTo: addDays(today, 31), returnFrom: addDays(today, 40), returnTo: addDays(today, 40),
 })
 const CREATE = 'mutation($input:TrackerInput!){createTracker(input:$input){id emailSent}}'
+
+beforeEach(resetLimits)
+
+test('password guessing is slowed down', async () => {
+  const LOG_IN = 'mutation($email:String!,$password:String!){logIn(email:$email,password:$password){token}}'
+  const codes = []
+  for (let i = 0; i < 11; i++) codes.push((await call(LOG_IN, { email: DEMO.email, password: 'not-the-password' })).errors?.[0].extensions.code)
+  assert.equal(codes.filter((code) => code === 'TOO_MANY_REQUESTS').length, 1)
+})
 
 test('lists every route, with prices only where there are recent ones', async () => {
   const { data } = await call('{routes{id from{city} to{city} bestPrice usualPrice checkedAt windows{price startDate history{price}} history{price}}}')
