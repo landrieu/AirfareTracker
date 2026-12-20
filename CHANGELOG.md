@@ -9,3 +9,4 @@
 - 2026-12-20 — `npm run dev` runs the whole site on a temporary database with made-up prices
 - 2026-12-21 — Fixed a crash when changing pages in newer Chrome, where scrolling to the top returns a promise
 - 2026-12-21 — `npm run dev` places local visitors in Sydney (LOCAL_PLACE), so the nearest-airport sorting can be tried locally
+- 2026-12-21 — Brought back the nearest-airport board of the first version: letters roll while it is looked up, then stop one by one on the city

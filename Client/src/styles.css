@@ -457,6 +457,105 @@ fieldset > p {
   vector-effect: non-scaling-stroke;
 }
 
+/* Nearest airport: the board of the first version */
+
+.nearest {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 18px;
+  margin: 8px 0 28px;
+}
+
+.nearest-label {
+  color: var(--muted);
+}
+
+.flaps {
+  display: flex;
+  gap: 3px;
+}
+
+.flap {
+  position: relative;
+  width: 30px;
+  height: 42px;
+  overflow: hidden;
+  border-radius: 3px;
+  background: var(--tile);
+  font: 600 28px/42px var(--display);
+  text-align: center;
+}
+
+/* The hinge across the middle of each tile */
+.flap::after {
+  content: '';
+  position: absolute;
+  inset: 20px 0 auto;
+  height: 2px;
+  background: var(--night);
+}
+
+.reel {
+  display: flex;
+  flex-direction: column;
+  transform: translateY(calc(var(--letter, 0) * -42px));
+  transition: transform 0.5s cubic-bezier(0.2, 0.7, 0.3, 1);
+}
+
+.reel > span {
+  height: 42px;
+  flex: none;
+}
+
+.reel.rolling {
+  animation: roll 2.7s linear infinite;
+}
+
+@keyframes roll {
+  to {
+    transform: translateY(calc(27 * -42px));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reel,
+  .reel.rolling {
+    animation: none;
+    transition: none;
+  }
+}
+
+.nearest-name {
+  font-weight: 600;
+}
+
+@media (max-width: 600px) {
+  .flaps {
+    gap: 2px;
+  }
+  .flap {
+    width: calc((100vw - 40px - 28px) / 15);
+    height: 32px;
+    font-size: 21px;
+    line-height: 32px;
+  }
+  .flap::after {
+    top: 15px;
+  }
+  .reel {
+    transform: translateY(calc(var(--letter, 0) * -32px));
+  }
+  .reel > span {
+    height: 32px;
+  }
+  @keyframes roll {
+    to {
+      transform: translateY(calc(27 * -32px));
+    }
+  }
+}
+
 /* Prices by date */
 
 .bars {

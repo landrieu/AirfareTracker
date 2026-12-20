@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import type { AirportInfo } from '../../../Server/src/api/types.ts'
 import { api, type RouteSummary } from '../api.ts'
 import { Load } from '../components/Load.tsx'
+import { NearestAirport } from '../components/NearestAirport.tsx'
 import { Sparkline } from '../components/Sparkline.tsx'
 import { Tiles } from '../components/Tiles.tsx'
 import { compare, day, euros, moment } from '../format.ts'
@@ -23,11 +24,13 @@ export function BoardPage() {
 function Board({ routes }: { routes: RouteSummary[] }) {
   const [search, setSearch] = useState('')
   const [chosenOrder, setOrder] = useState<SortOrder | null>(null)
-  const [home, setHome] = useState<AirportInfo | null>(null)
+  // Undefined while it is looked up.
+  const [nearest, setNearest] = useState<AirportInfo | null>()
+  const home = nearest ?? null
 
   useEffect(() => {
     // The board works without it, so a failure only means another order.
-    api.nearestAirport().then(setHome, () => undefined)
+    api.nearestAirport().then(setNearest, () => setNearest(null))
   }, [])
 
   const order = chosenOrder ?? (home ? 'nearest' : 'deal')
@@ -36,10 +39,9 @@ function Board({ routes }: { routes: RouteSummary[] }) {
 
   return (
     <>
+      <NearestAirport airport={nearest} />
       <div className="filters">
-        <p>
-          {checkedAt && `Checked ${moment(checkedAt)}.`} {home && `Your nearest airport is ${home.city} (${home.iataCode}).`}
-        </p>
+        <p>{checkedAt && `Checked ${moment(checkedAt)}.`}</p>
         <label>
           Find a route
           <input type="search" placeholder="City or code" value={search} onChange={(event) => setSearch(event.target.value)} />
