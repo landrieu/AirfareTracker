@@ -14,3 +14,4 @@
 - 2026-12-21 — New trackers take a date and a flexibility (exact, or ± 1 to 3 days) each way; trips can now span up to 7 days each way, and scans run 4 searches at a time
 - 2026-12-21 — Dropdown arrows sit inside the box, matching the date fields
 - 2026-12-21 — Limited logins (10 per 15 minutes), sign-ups (5 per hour) and new trackers (10 per hour) from one connection
+- 2026-12-21 — Added a weekly cleanup of prices, visits and finished trips older than a year

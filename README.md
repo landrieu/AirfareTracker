@@ -36,6 +36,11 @@ The live server reads `Server/.env`. `Server/.env.example` lists every setting.
 
 The fare sources are in `Server/src/scan/sources/`, which is left out of this public repository. `sources.example/` shows their shape.
 
+## Cleanup
+
+`npm run cleanup -w Server` deletes prices and visit records older than a year, and saved trips whose return dates are over a year past. Routes, airports and accounts are kept.
+Add `--dry-run` to only count, or `--days 400` to keep more. It runs every Monday from the server's crontab.
+
 ## Links
 
 Pages live after a `#`, such as `/airfares-tracker/#/route/<id>`, so the web server needs no rule for them. Links from older emails still work.

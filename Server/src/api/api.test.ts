@@ -5,7 +5,8 @@ import { after, before, beforeEach, test } from 'node:test'
 import { MongoMemoryServer } from 'mongodb-memory-server'
 import { API_PATH } from '../config.ts'
 import { connect, disconnect } from '../database/index.ts'
-import { Airfare, Tracker, User } from '../database/models.ts'
+import { cleanup } from '../cleanup/cleanup.ts'
+import { Airfare, Tracker, User, Visit } from '../database/models.ts'
 import { DEMO, seed } from '../dev/seed.ts'
 import { addDays, toDay } from '../domain/dates.ts'
 import { scan } from '../scan/scan.ts'
@@ -157,4 +158,36 @@ test('one failing source does not stop the scan, and finished trips are switched
   assert.equal((await Tracker.findById(old.id))?.isActive, false)
   // No mail account is set, so the alert stays on for the next scan.
   assert.ok(await Tracker.exists({ userEmail: 'visitor@example.com', isActive: true }))
+})
+
+test('the cleanup deletes only what is over a year old', async () => {
+  const longAgo = new Date(Date.now() - 400 * 24 * 60 * 60 * 1000)
+  const route = (await Tracker.findOne({ type: 'F' }))!
+  const fare = (await Airfare.findOne({ trackerId: route._id }).lean())!
+  const { _id, ...copy } = fare
+  await Airfare.collection.insertOne({ ...copy, createdAt: longAgo, updatedAt: longAgo })
+  await Visit.collection.insertOne({ address: '203.0.113.9', createdAt: longAgo, updatedAt: longAgo })
+  const trip = await Tracker.create({
+    from: 'SYD', to: 'PAR', type: 'N', isActive: false, isAlertActive: false, userEmail: DEMO.email, sources: [],
+    startDates: [new Date(longAgo.getTime() - 864e6)], endDates: [longAgo],
+  })
+  await User.updateOne({ email: DEMO.email }, { $push: { trackers: trip._id } })
+  await Airfare.collection.insertOne({ ...copy, trackerId: trip._id, createdAt: new Date(), updatedAt: new Date() })
+  const counts = async () => [await Airfare.countDocuments(), await Visit.countDocuments(), await Tracker.countDocuments()]
+  const start = await counts()
+
+  // Earlier tests may have left finished trips of their own.
+  const found = await cleanup({ dryRun: true })
+  assert.equal(found.airfares, 1)
+  assert.equal(found.visits, 1)
+  assert.ok(found.trackers >= 1)
+  assert.deepEqual(await counts(), start)
+
+  const deleted = await cleanup()
+  assert.ok(deleted.airfares >= 2)
+  assert.deepEqual([deleted.visits, deleted.trackers], [1, found.trackers])
+  assert.deepEqual(await counts(), [start[0] - deleted.airfares, start[1] - 1, start[2] - found.trackers])
+  assert.equal(await Airfare.countDocuments({ trackerId: trip._id }), 0)
+  assert.equal(await Tracker.countDocuments({ type: 'F' }), 39)
+  assert.ok(!(await User.findOne({ email: DEMO.email }))!.trackers.some((id) => id.equals(trip._id)))
 })
